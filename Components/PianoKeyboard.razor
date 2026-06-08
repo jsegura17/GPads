@@ -1,0 +1,69 @@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+@* Teclado de piano de 2 octavas (C3–C5). El audio (multitouch + velocidad) lo
+   maneja wwwroot/js/piano.js vía la Web Audio API. Aquí solo renderizamos las
+   teclas con su MIDI y conectamos los listeners de puntero. *@
+
+<div class="piano" @ref="_el">
+    @foreach (var k in _whiteKeys)
+    {
+        <div class="key white" data-midi="@k.Midi"></div>
+    }
+    @foreach (var k in _blackKeys)
+    {
+        <div class="key black" data-midi="@k.Midi" style="left: @k.LeftPct.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+    }
+</div>
+
+@code {
+    private ElementReference _el;
+
+    private record Key(int Midi, bool IsBlack, double LeftPct);
+
+    // C3 = MIDI 48, C5 = MIDI 72 (inclusive).
+    private const int FirstMidi = 48;
+    private const int LastMidi = 72;
+
+    private static readonly HashSet<int> WhitePitchClasses = new() { 0, 2, 4, 5, 7, 9, 11 };
+
+    private readonly List<Key> _whiteKeys = new();
+    private readonly List<Key> _blackKeys = new();
+
+    protected override void OnInitialized()
+    {
+        var whiteCount = Enumerable.Range(FirstMidi, LastMidi - FirstMidi + 1)
+            .Count(m => WhitePitchClasses.Contains(m % 12));
+        var whiteWidthPct = 100.0 / whiteCount;
+        var blackWidthPct = whiteWidthPct * 0.62;
+
+        var whitesSeen = 0;
+        for (var midi = FirstMidi; midi <= LastMidi; midi++)
+        {
+            if (WhitePitchClasses.Contains(midi % 12))
+            {
+                _whiteKeys.Add(new Key(midi, false, 0));
+                whitesSeen++;
+            }
+            else
+            {
+                // La tecla negra se centra en el límite entre su tecla blanca
+                // izquierda (whitesSeen-1) y la siguiente.
+                var left = whitesSeen * whiteWidthPct - blackWidthPct / 2;
+                _blackKeys.Add(new Key(midi, true, left));
+            }
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await JS.InvokeVoidAsync("gpadsPiano.attach", _el);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try { await JS.InvokeVoidAsync("gpadsPiano.resume"); }
+        catch { /* el WebView puede estar cerrándose */ }
+    }
+}

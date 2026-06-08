@@ -1,0 +1,47 @@
+.piano {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 130px;
+    touch-action: none; /* imprescindible para multitouch fiable en el WebView */
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+}
+
+.key {
+    cursor: pointer;
+}
+
+.key.white {
+    flex: 1;
+    background: linear-gradient(180deg, #f6f6fa 0%, #d8d8e2 100%);
+    border-right: 1px solid #b8b8c4;
+    border-radius: 0 0 6px 6px;
+}
+
+.key.white:last-of-type {
+    border-right: none;
+}
+
+.key.black {
+    position: absolute;
+    top: 0;
+    width: 5.4%;
+    height: 62%;
+    background: linear-gradient(180deg, #2a2a33 0%, #050507 100%);
+    border-radius: 0 0 5px 5px;
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.6);
+    z-index: 2;
+}
+
+.key.white.pressed {
+    background: linear-gradient(180deg, #b9f6ff 0%, #00e5ff 100%);
+    box-shadow: inset 0 0 16px rgba(0, 229, 255, 0.7);
+}
+
+.key.black.pressed {
+    background: linear-gradient(180deg, #00b4cc 0%, #007a8c 100%);
+    box-shadow: 0 0 14px rgba(0, 229, 255, 0.8);
+}

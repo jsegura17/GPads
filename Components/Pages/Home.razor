@@ -1,0 +1,133 @@
+@page "/"
+@inject PadPlayerService Player
+@inject IJSRuntime JS
+@implements IDisposable
+
+<div class="stage @(_showPiano ? "" : "pads-only")">
+
+    <header class="topbar">
+        <h1 class="brand title-neon">GPads</h1>
+        <div class="now-playing">
+            @if (_current is not null)
+            {
+                <span class="dot" style="--neon:@_current.NeonColor"></span>
+                <span>@_current.MajorKey / @_current.MinorKey</span>
+            }
+            else
+            {
+                <span class="idle">— sin pad —</span>
+            }
+        </div>
+        <button class="stop-btn" disabled="@(_current is null)" @onclick="Stop">STOP</button>
+    </header>
+
+    <section class="pad-grid">
+        @foreach (var pad in PadCatalog.All)
+        {
+            <PadButton Pad="pad" IsActive="@(Player.CurrentPadId == pad.Id)" OnSelected="Toggle" />
+        }
+    </section>
+
+    <section class="controls">
+        <div class="control">
+            <label>PAD <span>@Pct(Player.Volume)</span></label>
+            <input type="range" min="0" max="1" step="0.01"
+                   value="@Player.Volume.ToString(Inv)"
+                   @oninput="OnPadVolume" />
+        </div>
+        <div class="control">
+            <label>PIANO <span>@Pct(_pianoVolume)</span></label>
+            <input type="range" min="0" max="1" step="0.01"
+                   value="@_pianoVolume.ToString(Inv)"
+                   @oninput="OnPianoVolume" />
+        </div>
+        <div class="control crossfader">
+            <label>MEZCLA <span>Pad ⟷ Piano</span></label>
+            <input type="range" min="0" max="1" step="0.01"
+                   value="@_crossfade.ToString(Inv)"
+                   @oninput="OnCrossfade" />
+        </div>
+        <button class="toggle-btn" @onclick="TogglePiano">
+            @(_showPiano ? "Ocultar teclado" : "Mostrar teclado")
+        </button>
+    </section>
+
+    @if (_showPiano)
+    {
+        <section class="piano-wrap">
+            <PianoKeyboard />
+        </section>
+    }
+</div>
+
+@code {
+    private static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
+
+    private Pad? _current;
+    private bool _showPiano = true;
+    private double _pianoVolume = 0.8;
+    private double _crossfade = 0.5;
+
+    protected override void OnInitialized()
+    {
+        Player.StateChanged += OnStateChanged;
+        SyncCurrent();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await JS.InvokeVoidAsync("gpadsPiano.setVolume", _pianoVolume);
+    }
+
+    private async Task Toggle(Pad pad)
+    {
+        // Despertar el contexto de audio del piano con el primer gesto del usuario.
+        await JS.InvokeVoidAsync("gpadsPiano.resume");
+        await Player.ToggleAsync(pad);
+    }
+
+    private void Stop() => Player.Stop();
+
+    private void OnPadVolume(ChangeEventArgs e)
+    {
+        if (double.TryParse(e.Value?.ToString(), System.Globalization.NumberStyles.Any, Inv, out var v))
+            Player.Volume = v;
+    }
+
+    private async Task OnPianoVolume(ChangeEventArgs e)
+    {
+        if (double.TryParse(e.Value?.ToString(), System.Globalization.NumberStyles.Any, Inv, out var v))
+        {
+            _pianoVolume = v;
+            await JS.InvokeVoidAsync("gpadsPiano.setVolume", _pianoVolume);
+        }
+    }
+
+    private async Task OnCrossfade(ChangeEventArgs e)
+    {
+        if (!double.TryParse(e.Value?.ToString(), System.Globalization.NumberStyles.Any, Inv, out var x))
+            return;
+
+        _crossfade = x;
+        // 0 = todo pad, 1 = todo piano.
+        Player.Volume = 1 - x;
+        _pianoVolume = x;
+        await JS.InvokeVoidAsync("gpadsPiano.setVolume", _pianoVolume);
+    }
+
+    private void TogglePiano() => _showPiano = !_showPiano;
+
+    private void OnStateChanged()
+    {
+        SyncCurrent();
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void SyncCurrent() =>
+        _current = PadCatalog.All.FirstOrDefault(p => p.Id == Player.CurrentPadId);
+
+    private static string Pct(double v) => $"{Math.Round(v * 100)}%";
+
+    public void Dispose() => Player.StateChanged -= OnStateChanged;
+}

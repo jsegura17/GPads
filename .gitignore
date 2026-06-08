@@ -1,0 +1,52 @@
+# ---- .NET / MAUI build output ----
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Ll]og/
+[Ll]ogs/
+
+# ---- Visual Studio / Rider / VS Code ----
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+# ---- MSBuild / Roslyn ----
+*.binlog
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# ---- NuGet ----
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+!packages/build/
+
+# ---- Android signing / build artifacts ----
+*.keystore
+*.jks
+*.apk
+*.aab
+*.idsig
+
+# ---- Test results ----
+[Tt]est[Rr]esult*/
+*.trx
+
+# ---- OS noise ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Claude Code (config local personal) ----
+.claude/settings.local.json
+
+# ---- Misc ----
+*.tmp
+*.cache

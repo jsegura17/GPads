@@ -1,0 +1,144 @@
+.stage {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: env(safe-area-inset-top) 0.8rem 0.8rem;
+    gap: 0.7rem;
+}
+
+/* Barra superior */
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.4rem;
+}
+
+.title-neon {
+    margin: 0;
+    font-size: clamp(1.6rem, 7vw, 2.4rem);
+    color: #fff;
+    text-shadow:
+        0 0 6px #00e5ff,
+        0 0 14px #00e5ff,
+        0 0 28px #0091ff;
+}
+
+.now-playing {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+    justify-content: center;
+}
+
+.now-playing .idle {
+    color: var(--text-dim);
+}
+
+.now-playing .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--neon);
+    box-shadow: 0 0 10px var(--neon);
+    animation: blink 1.4s ease-in-out infinite;
+}
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+.stop-btn {
+    border: 2px solid #ff2d78;
+    background: transparent;
+    color: #ff2d78;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    padding: 0.5rem 0.9rem;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.stop-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.stop-btn:not(:disabled):active {
+    background: #ff2d78;
+    color: #fff;
+    box-shadow: 0 0 18px #ff2d78;
+}
+
+/* Cuadrícula de pads — 4 columnas (estilo MIDI controller, 4x3) */
+.pad-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.9rem;
+    align-content: center;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.5rem;
+    border-radius: 16px;
+    background:
+        radial-gradient(140% 100% at 50% 0%, rgba(255, 255, 255, 0.03), transparent 60%),
+        rgba(255, 255, 255, 0.015);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Controles */
+.controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem 1rem;
+    align-items: center;
+}
+
+.control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.control.crossfader {
+    grid-column: 1 / -1;
+}
+
+.control label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+}
+
+.control label span {
+    color: var(--accent);
+}
+
+.toggle-btn {
+    grid-column: 1 / -1;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: var(--panel);
+    color: var(--text);
+    padding: 0.6rem;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Teclado */
+.piano-wrap {
+    height: 26vh;
+    min-height: 140px;
+}
+
+/* Modo full pads: sin teclado, la cuadrícula ocupa más */
+.stage.pads-only .pad-grid {
+    flex: 1;
+}

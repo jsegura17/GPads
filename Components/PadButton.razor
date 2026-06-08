@@ -1,0 +1,20 @@
+@* Botón tipo PAD con color neón. Muestra estado activo (glow intenso) cuando suena. *@
+
+<button class="pad @(IsActive ? "active" : "")"
+        style="--neon: @Pad.NeonColor; --btn: url('@Pad.Image')"
+        @onclick="OnClick">
+    <span class="pad-key">@Pad.MajorKey</span>
+    <span class="pad-sub">@Pad.MinorKey</span>
+    @if (IsActive)
+    {
+        <span class="pad-playing">● LIVE</span>
+    }
+</button>
+
+@code {
+    [Parameter, EditorRequired] public Pad Pad { get; set; } = default!;
+    [Parameter] public bool IsActive { get; set; }
+    [Parameter] public EventCallback<Pad> OnSelected { get; set; }
+
+    private Task OnClick() => OnSelected.InvokeAsync(Pad);
+}
